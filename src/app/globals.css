@@ -1,26 +1,264 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ───────────────────────── Design tokens ───────────────────────── */
+@theme {
+  --color-obsidian: #07060b;
+  --color-midnight: #0d0b16;
+  --color-ink: #141122;
+  --color-ivory: #f5f1e8;
+  --color-mist: #b8b3c7;
+  --color-haze: #7d7891;
+  --color-crimson: #ff2e55;
+  --color-crimson-deep: #b3123a;
+  --color-violet: #9b5cff;
+  --color-violet-deep: #5b21b6;
+  --color-amber: #f6b44b;
+  --color-gold: #d9a74a;
+  --color-veg: #22c55e;
+  --color-nonveg: #ef4444;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-float-slow: float-slow 18s ease-in-out infinite;
+  --animate-float-slower: float-slow 26s ease-in-out infinite reverse;
+  --animate-shimmer: shimmer 3.2s linear infinite;
+
+  @keyframes marquee {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes float-slow {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    33% { transform: translate3d(6%, -4%, 0) scale(1.08); }
+    66% { transform: translate3d(-5%, 5%, 0) scale(0.95); }
+  }
+  @keyframes shimmer {
+    from { background-position: 200% center; }
+    to { background-position: -200% center; }
   }
 }
 
+:root {
+  color-scheme: dark;
+  --nav-height: 76px;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-height) + 24px);
+  background: var(--color-obsidian);
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-obsidian);
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-crimson) 55%, transparent);
+  color: white;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Thin, dark scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3450 transparent;
+}
+
+/* Component classes live in a layer so Tailwind utilities can override them. */
+@layer components {
+  /* ───────────────────────── Atmosphere ───────────────────────── */
+
+  /* Fixed ambient lighting behind every page: soft colour pools on obsidian. */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    overflow: hidden;
+    background:
+      radial-gradient(1200px 700px at 85% -10%, rgb(155 92 255 / 0.16), transparent 60%),
+      radial-gradient(900px 600px at -10% 30%, rgb(255 46 85 / 0.10), transparent 60%),
+      radial-gradient(1000px 700px at 50% 120%, rgb(246 180 75 / 0.08), transparent 60%),
+      linear-gradient(180deg, #08070d 0%, #0b0913 50%, #07060b 100%);
+  }
+
+  /* Film-grain noise overlay (an SVG turbulence tile, very low opacity). */
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Glowing blurred orb. Only transform animates, which keeps it smooth. */
+  .orb {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(80px);
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  /* ───────────────────────── Surfaces ───────────────────────── */
+
+  .glass {
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+    border: 1px solid rgb(255 255 255 / 0.09);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 20px 50px -20px rgb(0 0 0 / 0.6);
+  }
+
+  .glass-strong {
+    background: linear-gradient(160deg, rgb(20 17 34 / 0.85), rgb(10 9 18 / 0.75));
+    border: 1px solid rgb(255 255 255 / 0.1);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+  }
+
+  /* Gradient hairline border that glows on hover (used on cards). */
+  .glow-border {
+    position: relative;
+    isolation: isolate;
+  }
+  .glow-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgb(255 46 85 / 0.55), rgb(155 92 255 / 0.35), rgb(246 180 75 / 0.45));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-luxe);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .glow-border:hover::before,
+  .glow-border:focus-within::before {
+    opacity: 1;
+  }
+
+  /* ───────────────────────── Typography ───────────────────────── */
+
+  .text-gradient {
+    background: linear-gradient(100deg, #ffd9a0 0%, #f6b44b 22%, #ff2e55 52%, #9b5cff 80%, #c9a7ff 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .text-gold {
+    background: linear-gradient(100deg, #fff1cf, #f6b44b 45%, #c9892b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--color-amber);
+  }
+
+  /* ───────────────────────── Form controls ───────────────────────── */
+
+  .field {
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background: rgb(255 255 255 / 0.04);
+    padding: 0.85rem 1rem;
+    color: var(--color-ivory);
+    font-size: 0.95rem;
+    transition: border-color 0.25s, background-color 0.25s, box-shadow 0.25s;
+  }
+  .field::placeholder {
+    color: var(--color-haze);
+  }
+  .field:hover {
+    border-color: rgb(255 255 255 / 0.18);
+  }
+  .field:focus {
+    outline: none;
+    border-color: rgb(246 180 75 / 0.7);
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: 0 0 0 4px rgb(246 180 75 / 0.12);
+  }
+  .field[aria-invalid="true"] {
+    border-color: rgb(255 46 85 / 0.7);
+  }
+  select.field {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23b8b3c7' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.75rem;
+  }
+  select.field option {
+    background: #141122;
+    color: var(--color-ivory);
+  }
+  input[type="date"].field::-webkit-calendar-picker-indicator {
+    filter: invert(0.85);
+    cursor: pointer;
+  }
+
+  /* Hide scrollbar on horizontal chip rows while keeping them scrollable. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Fade the edges of horizontal marquees. */
+  .mask-fade-x {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  /* Dark-styled map embed */
+  .map-dark {
+    filter: invert(92%) hue-rotate(180deg) saturate(0.6) brightness(0.9) contrast(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BlackoutClub
 
-## Getting Started
+A luxury nightclub website built with Next.js 16 (App Router, Cache Components), Tailwind CSS v4, Motion (Framer Motion) and MySQL via `mysql2/promise`.
 
-First, run the development server:
+## Pages
+
+| Route       | What's there                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------ |
+| `/`         | Parallax hero, weekend highlights, VIP preview, sound & light, signature drinks, testimonials, gallery teaser |
+| `/about`    | Club story, Funktion-One sound system, lighting rig, house rules, dress code                      |
+| `/services` | VIP tables, bottle service, private/corporate events, guestlist, DJ bookings + reservation form   |
+| `/events`   | Upcoming lineup with genre and date tabs                                                          |
+| `/menu`     | Display-only digital menu: category tabs, Veg/Non-Veg/Alcoholic/Non-Alcoholic filters, live search |
+| `/gallery`  | Masonry photo grid with filters and a swipe/keyboard lightbox                                     |
+| `/contact`  | Address, hours, map embed, contact form, social links                                             |
+
+## Getting started
 
 ```bash
+npm install
+cp .env.example .env      # then set DATABASE_URL
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The site runs without a database: until `DATABASE_URL` is set and reachable, pages show the built-in seed content from `src/lib/seed-data.ts`, and the forms tell visitors to call or email instead of saving.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Database setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create the database (skip this on managed hosts that create it for you):
 
-## Learn More
+   ```bash
+   mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS blackoutclub CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. Load the schema and seed data:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   mysql -u root -p blackoutclub < database/schema.sql
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   Event dates are generated relative to the import day (starting from the next Friday), so the lineup is always upcoming. Re-running the file drops and recreates all tables.
 
-## Deploy on Vercel
+3. Set the connection string in `.env`:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```dotenv
+   DATABASE_URL="mysql://USER:PASSWORD@HOST:3306/blackoutclub"
+   DATABASE_SSL="false"   # "true" for hosts that require TLS
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Tables
+
+- `menu_items`: drinks and food shown on `/menu` (`is_available = 0` hides an item)
+- `events`: lineup shown on `/events` and the homepage (`is_published = 0` hides an event)
+- `services`: VIP experiences shown on `/services` (`is_active = 0` hides a service)
+- `vip_inquiries`: written by the reservation form
+- `contact_messages`: written by the contact form
+
+All queries use parameterized `?` placeholders through a shared connection pool (`src/lib/db.ts`). Reads are cached with `'use cache'` and refresh every minute, so database edits appear on the site within about a minute.
+
+## Project structure
+
+```text
+database/schema.sql        CREATE TABLE + seed INSERTs
+src/app/                   Routes (one folder per page)
+src/components/            UI, grouped by feature (home, events, menu, gallery, forms, layout, ui)
+src/lib/db.ts              mysql2 pool + safe query helpers (never throw)
+src/lib/data.ts            Cached data access with fallback to seed content
+src/lib/actions.ts         Server Actions for the two forms (validation + parameterized INSERTs)
+src/lib/seed-data.ts       Seed content shared by the fallback and schema.sql
+src/lib/site.ts            Club name, address, phone, hours, socials (edit here)
+src/lib/image-loader.ts    Serves Unsplash images at the right size from Unsplash's CDN
+```
+
+## Customising
+
+- Club details (address, phone, email, hours, social links): `src/lib/site.ts`
+- Photos used outside the database: `src/lib/images.ts` and `src/lib/content.ts`
+- Colours, fonts and animation tokens: `@theme` block in `src/app/globals.css`
