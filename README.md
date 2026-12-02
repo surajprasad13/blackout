@@ -6,7 +6,7 @@ A luxury nightclub website built with Next.js 16 (App Router, Cache Components),
 
 | Route       | What's there                                                                                     |
 | ----------- | ------------------------------------------------------------------------------------------------ |
-| `/`         | Parallax hero, weekend highlights, VIP preview, sound & light, signature drinks, testimonials, gallery teaser |
+| `/`         | Scroll-driven portal hero, "A Night at Blackout" story, weekend highlights, VIP preview, sound & light, signature drinks, testimonials, gallery teaser |
 | `/about`    | Club story, Funktion-One sound system, lighting rig, house rules, dress code                      |
 | `/services` | VIP tables, bottle service, private/corporate events, guestlist, DJ bookings + reservation form   |
 | `/events`   | Upcoming lineup with genre and date tabs                                                          |
@@ -70,6 +70,16 @@ src/lib/seed-data.ts       Seed content shared by the fallback and schema.sql
 src/lib/site.ts            Club name, address, phone, hours, socials (edit here)
 src/lib/image-loader.ts    Serves Unsplash images at the right size from Unsplash's CDN
 ```
+
+## Using the club's own photos
+
+All photography is currently high-quality Unsplash stock. To use real photos from the club:
+
+1. Put the files in `public/images/` (for example `public/images/dancefloor.jpg`). Use JPG/WebP, at least 2000px wide for full-screen images.
+2. Point the keys in `src/lib/images.ts` at them, e.g. `heroCrowd: "/images/dancefloor.jpg"`. Every page that uses that key updates.
+3. Menu, event and service photos come from the `image_url` column in MySQL, so update those rows (or `src/lib/seed-data.ts` for the offline fallback).
+
+The two images in the home hero portal are `heroCrowd` (the outer arch) and `neonTunnel` (the room you zoom into). Pick a wide crowd shot for the first and an interior with a strong vanishing point for the second.
 
 ## Customising
 

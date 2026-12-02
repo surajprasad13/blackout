@@ -29,7 +29,7 @@ export function Logo({ className = "" }: { className?: string }) {
 
 export function Navbar() {
   const pathname = usePathname();
-  const { scrollY } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -60,6 +60,12 @@ export function Navbar() {
               ? "border-b border-white/[0.07] bg-obsidian/70 backdrop-blur-xl backdrop-saturate-150"
               : "border-b border-transparent bg-linear-to-b from-obsidian/80 to-transparent"
           }`}
+          aria-hidden
+        />
+        {/* Page reading progress */}
+        <motion.div
+          style={{ scaleX: scrollYProgress }}
+          className="absolute inset-x-0 bottom-0 h-px origin-left bg-linear-to-r from-crimson via-violet to-amber"
           aria-hidden
         />
         <nav className="relative mx-auto flex h-full max-w-7xl items-center justify-between gap-6 px-5 sm:px-8" aria-label="Primary">

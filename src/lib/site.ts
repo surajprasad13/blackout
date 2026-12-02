@@ -1,6 +1,8 @@
 export const SITE = {
   name: "BlackoutClub",
   tagline: "Where the night gets its name.",
+  /** Short location line used in the hero and page copy. */
+  locationLabel: "Los Angeles · Arts District",
   description:
     "BlackoutClub is a luxury nightclub in the Los Angeles Arts District with a Funktion-One sound system, world-class DJs, VIP tables and bottle service.",
   address: {

@@ -1,4 +1,5 @@
 import { Hero } from "@/components/home/Hero";
+import { NightStory } from "@/components/home/NightStory";
 import {
   CtaBanner,
   GalleryTeaser,
@@ -33,6 +34,7 @@ export default async function HomePage() {
     <>
       <Hero nextEvent={nextEvent} />
       <GenreMarquee />
+      <NightStory />
       <WeekendHighlights events={highlights} />
       <StatsStrip />
       <VipPreview services={services} />

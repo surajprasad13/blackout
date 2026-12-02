@@ -250,6 +250,52 @@ body {
   }
 }
 
+/* ───────────────────────── Scroll portal (home hero) ─────────────────────────
+   Two arch-shaped windows cut with clip-path. Motion writes plain numbers into
+   CSS variables; the geometry lives here so it can change per breakpoint.
+
+   .portal-outer  --o:  1 = small arch window, 0 = full screen
+   .portal-inner  --i1: 0 = closed, 1 = doorway open
+                  --i2: 0 = doorway, 1 = full screen                        */
+@layer components {
+  .portal-outer {
+    --ox: 16vw; /* side inset when closed  → window is 68vw wide on phones */
+    --ot: 25svh; /* top inset when closed */
+    --ob: 17svh; /* bottom inset when closed */
+    --arch: calc((50vw - var(--ox)) * var(--o, 1));
+    --foot: calc(28px * var(--o, 1));
+    clip-path: inset(
+      calc(var(--ot) * var(--o, 1)) calc(var(--ox) * var(--o, 1)) calc(var(--ob) * var(--o, 1))
+        calc(var(--ox) * var(--o, 1)) round var(--arch) var(--arch) var(--foot) var(--foot)
+    );
+  }
+
+  .portal-inner {
+    --ix: 31vw; /* doorway side inset (phones) */
+    --iy: 26svh; /* doorway top/bottom inset */
+    --open-x: calc((50vw - (50vw - var(--ix)) * var(--i1, 0)) * (1 - var(--i2, 0)));
+    --open-y: calc((50svh - (50svh - var(--iy)) * var(--i1, 0)) * (1 - var(--i2, 0)));
+    --door-arch: calc((50vw - var(--ix)) * (1 - var(--i2, 0)));
+    --door-foot: calc(18px * (1 - var(--i2, 0)));
+    clip-path: inset(
+      var(--open-y) var(--open-x) var(--open-y) var(--open-x) round var(--door-arch) var(--door-arch)
+        var(--door-foot) var(--door-foot)
+    );
+  }
+
+  @media (min-width: 768px) {
+    .portal-outer {
+      --ox: 34vw;
+      --ot: 20svh;
+      --ob: 12svh;
+    }
+    .portal-inner {
+      --ix: 43vw;
+      --iy: 24svh;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
